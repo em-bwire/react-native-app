@@ -1,52 +1,42 @@
 import { useState } from "react";
-import {
-  Button,
-  FlatList,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
+import { FlatList, StyleSheet, ToastAndroid, View } from "react-native";
+import GoalItem from "./components/GoalItem";
+import GoalInput from "./components/GoalInput";
 
 export default function App() {
   const [courseGoals, setCourseGoals] = useState([]);
-  // use states to add our goals
-  const [goalEntered, setEnteredGoal] = useState("");
 
-  // handler to capture user input
-  function goalInputHandler(enteredGoal) {
-    setEnteredGoal(enteredGoal);
-    // console.log(goalEntered);
-  }
-
-  const addGoalHandler = () => {
-    setCourseGoals((prev) => [
-      ...prev,
-      { text: goalEntered, id: Math.random() * 1000 },
-    ]);
+  const addGoalHandler = (goalEntered) => {
+    goalEntered
+      ? setCourseGoals((prev) => [
+          ...prev,
+          { text: goalEntered, id: Math.random() * 1000 },
+        ])
+      : ToastAndroid.show("Invalid Input!", ToastAndroid.SHORT);
   };
+
+  function deleteGoalItem(id) {
+    // console.log("delete");
+    setCourseGoals((currentCourseGoals) => {
+      return currentCourseGoals.filter((goal) => goal.id !== id); //returns new array minus the items left out
+    });
+  }
 
   return (
     <View style={styles.container}>
       {/* input section for our goals */}
-      <View style={styles.inputContainer}>
-        <TextInput
-          placeholder="Type your Course Goal"
-          style={styles.textInput}
-          onChangeText={goalInputHandler}
-        />
-        <Button title="Add goal" onPress={addGoalHandler} />
-      </View>
+      <GoalInput onAddGoal={addGoalHandler} />
       {/* list of rendered goals */}
       <View style={styles.goalsContainer}>
         <FlatList
           data={courseGoals}
           renderItem={(itemData) => {
             return (
-              <View style={styles.goalItem}>
-                <Text style={styles.goalText}>{itemData.item.text}</Text>
-              </View>
+              <GoalItem
+                id={itemData.item.id}
+                text={itemData.item.text}
+                onDeleteItem={deleteGoalItem}
+              />
             );
           }}
           keyExtractor={(item) => {
